@@ -4,7 +4,7 @@ spring:
 
 webrtc:
   turn:
-    ip: "TURN_SERVER_IP"
-    username: "TURN_USERNAME"
-    password: "TURN_PASSWORD"
+    ip: "<EC2_PUBLIC_IP>"
+    username: "demo"
+    password: "your-turn-password"
     port: 3478
