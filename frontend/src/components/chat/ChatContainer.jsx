@@ -6,8 +6,8 @@ import ChatInput from "./ChatInput";
 
 const WS_URL =
   window.location.hostname === "localhost"
-    ? "ws://localhost:8080/ws/signaling"
-    : "ws://<EC2_PUBLIC_IP>:8080/ws/signaling";
+    ? "ws://localhost:8080/ws"
+    : "ws://<EC2_PUBLIC_IP>:8080/ws";
     
 function ChatContainer({ roomId, onBack }) {
   // test1 / test2 유저 id (DB id 기준)
