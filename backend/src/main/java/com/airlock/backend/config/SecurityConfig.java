@@ -39,6 +39,7 @@ public class SecurityConfig {
         config.setAllowedOrigins(List.of(
                 "http://localhost:3000",
                 "http://localhost:8080",
+                "http://<EC2_PUBLIC_IP>",
                 "http://<EC2_PUBLIC_IP>:3000",
                 "http://<EC2_PUBLIC_IP>:8080"
         ));
