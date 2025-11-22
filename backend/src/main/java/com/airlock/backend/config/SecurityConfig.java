@@ -37,6 +37,9 @@ public class SecurityConfig {
                                 "/swagger-ui.html",
                                 "/swagger-ui/**"
                         ).permitAll()
+                        
+                        // API 허용 추가
+                        .requestMatchers("/api/**").permitAll()
 
                         //그 외 나머지 인증 필요
                         .anyRequest().authenticated()
