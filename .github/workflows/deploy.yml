@@ -1,4 +1,4 @@
-name: Build and Upload to S3
+name: Deploy to EC2
 
 on:
   push:
@@ -18,7 +18,7 @@ jobs:
         with:
           fetch-depth: 2
 
-      # 프론트 변경 감지
+      # 1) 변경 감지
       - name: Detect frontend changes
         id: front_changed
         run: |
@@ -29,7 +29,6 @@ jobs:
             echo "changed=false" >> $GITHUB_OUTPUT
           fi
 
-      # 백엔드 변경 감지
       - name: Detect backend changes
         id: back_changed
         run: |
@@ -40,7 +39,7 @@ jobs:
             echo "changed=false" >> $GITHUB_OUTPUT
           fi
 
-      # 프론트 빌드
+      # 2) 프론트 빌드
       - name: Build frontend
         if: steps.front_changed.outputs.changed == 'true'
         run: |
@@ -48,13 +47,13 @@ jobs:
           npm install
           npm run build
 
-      # 백엔드 빌드
+      # 3) 백엔드 빌드
       - name: Setup Java
         if: steps.back_changed.outputs.changed == 'true'
         uses: actions/setup-java@v3
         with:
-          distribution: 'temurin'
-          java-version: '17'
+          distribution: "temurin"
+          java-version: "17"
 
       - name: Build backend
         if: steps.back_changed.outputs.changed == 'true'
@@ -62,24 +61,74 @@ jobs:
           cd backend
           chmod +x gradlew
           ./gradlew clean build -x test
+          cp build/libs/*SNAPSHOT.jar $GITHUB_WORKSPACE/app.jar
 
-      # AWS 인증
-      - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
-        with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: ap-northeast-2
-
-      # 프론트 S3 업로드
-      - name: Upload frontend to S3
+      # 4) EC2 업로드
+      - name: Upload frontend build
         if: steps.front_changed.outputs.changed == 'true'
-        run: |
-          aws s3 sync frontend/build s3://airlock-frontend-build --delete
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: <EC2_PUBLIC_IP>
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "frontend/build/**"
+          target: "/home/ubuntu/frontend-build-temp/build/"
 
-      # 백엔드 S3 업로드
-      - name: Upload backend to S3
+      - name: Upload frontend .env
+        if: steps.front_changed.outputs.changed == 'true'
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: <EC2_PUBLIC_IP>
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "frontend/.env"
+          target: "/home/ubuntu/frontend-env-temp/"
+
+      - name: Upload backend JAR
         if: steps.back_changed.outputs.changed == 'true'
-        run: |
-          JAR_PATH=$(find backend/build/libs -name "*SNAPSHOT.jar" | head -1)
-          aws s3 cp "$JAR_PATH" s3://airlock-backend-jar/app.jar
+        uses: appleboy/scp-action@v0.1.7
+        with:
+          host: <EC2_PUBLIC_IP>
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          source: "app.jar"
+          target: "/home/ubuntu/"
+          overwrite: true
+
+      # 5) EC2 배포 (ssh 실행)
+      - name: Deploy on EC2
+        uses: appleboy/ssh-action@v0.1.7
+        with:
+          host: <EC2_PUBLIC_IP>
+          username: ${{ secrets.EC2_USER }}
+          key: ${{ secrets.EC2_SSH_KEY }}
+          script: |
+            echo "🚀 Starting deploy..."
+
+            if [[ "${{ steps.front_changed.outputs.changed }}" == "true" ]]; then
+              echo "📁 Deploying FRONTEND..."
+
+              sudo cp -r /home/ubuntu/frontend-build-temp/build/* /var/www/html/
+
+              if [ -f /home/ubuntu/frontend-env-temp/.env ]; then
+                sudo cp /home/ubuntu/frontend-env-temp/.env /var/www/html/.env
+              fi
+
+              sudo chown -R www-data:www-data /var/www/html
+              sudo chmod -R 755 /var/www/html
+              sudo systemctl reload nginx
+
+              echo "✨ Frontend deployed!"
+            fi
+
+            if [[ "${{ steps.back_changed.outputs.changed }}" == "true" ]]; then
+              echo "⚙ Deploying BACKEND..."
+
+              sudo systemctl stop spring || true
+              sudo mv /home/ubuntu/app.jar /home/ubuntu/backend/app.jar
+              sudo systemctl start spring
+
+              echo "✨ Backend deployed!"
+            fi
+
+            echo "🎉 All tasks completed successfully!"
