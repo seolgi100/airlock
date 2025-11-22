@@ -8,9 +8,8 @@ import java.util.List;
 @Data @NoArgsConstructor @AllArgsConstructor @Builder
 public class ChallengeResponse {
 
-    //Base64URL 인코딩된 challenge
-    private String challenge;
-
-    //허용되는 자격 목록
-    private List<Object> allowCredentials;
+    private String challenge;       //Base64URL 인코딩된 challenge
+    private String rpId;            //<EC2_PUBLIC_IP>(도메인)
+    private String origin;          //http://<EC2_PUBLIC_IP>:3000
+    private List<String> credentialIds; //로그인 시 allowCredentials 구성용
 }
