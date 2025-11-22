@@ -38,6 +38,8 @@ public class SecurityConfig {
                                 "/swagger-ui/**"
                         ).permitAll()
 
+                        .requestMatchers("/api/**").permitAll()
+
                         //그 외 나머지 인증 필요
                         .anyRequest().authenticated()
                 )
@@ -53,6 +55,7 @@ public class SecurityConfig {
 
         // 허용할 프론트엔드 주소
         config.setAllowedOrigins(List.of(
+                "http://localhost",
                 "http://localhost:3000",
                 "http://localhost:8080",
                 "http://<EC2_PUBLIC_IP>",
