@@ -90,8 +90,7 @@ public class SecurityConfig {
                 "http://localhost:8080",
                 "http://<EC2_PUBLIC_IP>",
                 "http://<EC2_PUBLIC_IP>:3000",
-                "http://<EC2_PUBLIC_IP>:8080",
-                "https://airlock.trycloudflare.com"
+                "http://<EC2_PUBLIC_IP>:8080"
         ));
 
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
