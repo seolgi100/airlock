@@ -7,7 +7,7 @@ import ChatInput from "./ChatInput";
 const WS_URL =
   window.location.hostname === "localhost"
     ? "ws://localhost:8080/ws"
-    : "ws://<EC2_PUBLIC_IP>:8080/ws";
+    : "wss://mychatapp.mooo.com/ws";
 
 function ChatContainer({ room, currentUser, onBack }) {
 
