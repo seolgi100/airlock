@@ -65,7 +65,7 @@ public class SecurityConfig {
                 "http://<EC2_PUBLIC_IP>",
                 "http://<EC2_PUBLIC_IP>:3000",
                 "http://<EC2_PUBLIC_IP>:8080",
-                "https://mychatapp.mooo.com/"
+                "https://mychatapp.mooo.com"
         ));
 
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
