@@ -9,8 +9,3 @@ webrtc:
     username: "<turn_username>"
     password: "<turn_password>"
     port: 3478
-
-# WebAuthn / Passkey 설정
-passkey:                              #서버에서 사용할 때
-  rpId: "localhost"                   #<EC2_PUBLIC_IP>
-  origin: "http://localhost:3000"     #http://<EC2_PUBLIC_IP>:3000
