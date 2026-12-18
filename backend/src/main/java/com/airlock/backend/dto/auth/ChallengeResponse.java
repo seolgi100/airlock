@@ -9,7 +9,7 @@ import java.util.List;
 public class ChallengeResponse {
 
     private String challenge;       //Base64URL 인코딩된 challenge
-    private String rpId;            //<EC2_PUBLIC_IP>(도메인)
-    private String origin;          //http://<EC2_PUBLIC_IP>:3000
+    private String rpId;            //서비스 도메인
+    private String origin;          //프론트엔드 Origin URL
     private List<String> credentialIds; //로그인 시 allowCredentials 구성용
 }
